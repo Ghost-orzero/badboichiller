@@ -1,10 +1,6 @@
 
-alert("Welcome to my professional website!");
+const year = document.getElementById("year");
 
-console.log("I am learning JavaScript!");
-function sayHello() {
-    alert("Hello! Welcome to my website!");
-}
-function sayHello() {
-    alert("Thank you for visiting my website!");
+if (year) {
+    year.textContent = new Date().getFullYear();
 }
