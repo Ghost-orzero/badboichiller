@@ -3,169 +3,186 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+}
+
+html {
     scroll-behavior: smooth;
 }
 
 body {
-    background: #080b14;
-    color: white;
     font-family: Arial, sans-serif;
+    background: #080d18;
+    color: white;
+    line-height: 1.6;
 }
 
 header {
-    background: #050812;
-    padding: 25px 8%;
+    background: #050914;
+    padding: 20px 7%;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid #152d52;
+    flex-wrap: wrap;
+    gap: 15px;
 }
 
 .logo {
-    color: white;
-    font-size: 23px;
+    font-size: 25px;
     font-weight: bold;
-    text-decoration: none;
+    letter-spacing: 1px;
 }
 
 .logo span,
-h1 span,
-section h2 span {
-    color: #00aaff;
+.hero h1 span {
+    color: #168bff;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
 }
 
 nav a {
     color: white;
     text-decoration: none;
-    margin-left: 22px;
+    font-size: 14px;
 }
 
 nav a:hover {
-    color: #00aaff;
+    color: #168bff;
 }
 
 .hero {
-    min-height: 80vh;
-    padding: 70px 8%;
+    min-height: 520px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 40px;
+    padding: 70px 8%;
+    background: linear-gradient(120deg, #080d18, #102d53);
 }
 
-.hero-text {
-    max-width: 550px;
+.hero-content {
+    max-width: 650px;
 }
 
 .welcome {
-    color: #00aaff;
+    color: #168bff;
+    font-weight: bold;
     letter-spacing: 3px;
-    margin-bottom: 20px;
 }
 
-h1 {
-    font-size: 60px;
-    margin-bottom: 15px;
+.hero h1 {
+    font-size: 48px;
+    line-height: 1.2;
+    margin: 20px 0;
 }
 
-.hero-text h2 {
-    margin-bottom: 20px;
-}
-
-.hero-text p {
-    line-height: 1.8;
-    color: #b9c2d3;
-}
-
-.profile img {
-    width: 300px;
-    height: 350px;
-    object-fit: cover;
-    border-radius: 25px;
-    border: 3px solid #008cff;
-    box-shadow: 0 0 30px #0066aa;
-}
-
-.button {
-    display: inline-block;
-    margin-top: 25px;
-    padding: 14px 25px;
-    background: #008cff;
-    color: white;
-    border-radius: 8px;
-    text-decoration: none;
-}
-#contact a:not(.button) {
-    color: #00aaff;
-    text-decoration: none;
-}
-
-#contact a:not(.button):hover {
-    text-decoration: underline;
-}
-
-.button:hover {
-    background: #005bbb;
-}
-
-section:not(.hero) {
-    padding: 75px 8%;
-    text-align: center;
-}
-
-section h2 {
-    font-size: 35px;
+.hero-content p {
     margin-bottom: 25px;
 }
 
-section p {
-    line-height: 1.8;
-    color: #b9c2d3;
+.btn {
+    display: inline-block;
+    background: #087cf0;
+    color: white;
+    padding: 12px 22px;
+    border-radius: 5px;
+    text-decoration: none;
+    margin: 8px 5px 8px 0;
+    border: none;
 }
 
-.skills-list {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 20px;
+.btn:hover {
+    background: #0055b5;
 }
 
-.skills-list div {
-    padding: 20px 30px;
-    border: 1px solid #008cff;
+.section {
+    padding: 75px 7%;
+    text-align: center;
+}
+
+.section h2 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #aebbd0;
+    margin-bottom: 35px;
+}
+
+.dark {
+    background: #0d1729;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 22px;
+    margin-top: 30px;
+}
+
+.card {
+    background: #111f35;
+    border: 1px solid #1b3b61;
     border-radius: 10px;
-    background: #101b30;
+    padding: 28px 20px;
+    text-align: left;
+}
+
+.card h3 {
+    color: #2995ff;
+    margin-bottom: 12px;
+}
+
+.card p {
+    color: #d1d9e5;
+}
+
+.card audio {
+    width: 100%;
+    margin-top: 18px;
+}
+
+.small {
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+.contact {
+    background: #102d53;
+}
+
+.email {
+    margin-top: 20px;
 }
 
 footer {
-    background: #050812;
-    padding: 25px;
+    background: #050914;
+    padding: 30px 15px;
     text-align: center;
-    color: #9caac0;
+    color: #aebbd0;
 }
 
-@media (max-width: 700px) {
+footer h3 {
+    color: #168bff;
+    margin-bottom: 10px;
+}
+
+@media (max-width: 650px) {
     header {
-        flex-direction: column;
-        gap: 20px;
+        justify-content: center;
     }
 
-    nav a {
-        margin: 6px;
-        font-size: 13px;
+    nav {
+        justify-content: center;
     }
 
-    .hero {
-        flex-direction: column;
-        text-align: center;
+    .hero h1 {
+        font-size: 35px;
     }
 
-    h1 {
-        font-size: 42px;
-    }
-
-    .profile img {
-        width: 240px;
-        height: 280px;
+    .section h2 {
+        font-size: 27px;
     }
 }
