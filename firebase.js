@@ -11,6 +11,7 @@ import {
 import {
   getFirestore,
   doc,
+  getDoc,
   setDoc,
   updateDoc,
   collection,
@@ -38,6 +39,7 @@ export {
   auth,
   db,
   doc,
+  getDoc,
   setDoc,
   updateDoc,
   collection,
