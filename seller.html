@@ -52,6 +52,12 @@
       text-align: center;
       margin: 15px 0;
     }
+
+    .forgot {
+      background: transparent;
+      color: #35aaff;
+      text-decoration: underline;
+    }
   </style>
 </head>
 
@@ -62,9 +68,18 @@
 
     <div id="login">
       <h3>Seller Login</h3>
-      <input id="email" type="email" placeholder="Email address">
-      <input id="password" type="password" placeholder="Password">
-      <button id="loginBtn">Login</button>
+
+      <input id="email" type="email"
+        placeholder="Email address" required>
+
+      <input id="password" type="password"
+        placeholder="Password">
+
+      <button id="loginBtn" type="button">Login</button>
+
+      <button id="forgotBtn" class="forgot" type="button">
+        Forgot Password?
+      </button>
     </div>
 
     <div id="dashboard">
@@ -72,13 +87,20 @@
 
       <form id="productForm">
         <input id="name" placeholder="Product name" required>
-        <textarea id="description" placeholder="Product description" required></textarea>
-        <input id="price" type="number" min="0.01" step="0.01" placeholder="Price in NGN" required>
-        <input id="category" placeholder="Product category" required>
+
+        <textarea id="description"
+          placeholder="Product description" required></textarea>
+
+        <input id="price" type="number" min="0.01"
+          step="0.01" placeholder="Price in NGN" required>
+
+        <input id="category"
+          placeholder="Product category" required>
+
         <button type="submit">Submit Product for Approval</button>
       </form>
 
-      <button id="logoutBtn">Logout</button>
+      <button id="logoutBtn" type="button">Logout</button>
     </div>
 
     <div id="message"></div>
@@ -86,8 +108,15 @@
 
   <script type="module">
     import {
-      auth, db, doc, getDoc, collection, addDoc,
-      signInWithEmailAndPassword, signOut
+      auth,
+      db,
+      doc,
+      getDoc,
+      collection,
+      addDoc,
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail,
+      signOut
     } from "./firebase.js";
 
     const login = document.getElementById("login");
@@ -98,10 +127,17 @@
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
 
+      if (!email || !password) {
+        message.textContent = "Enter your email and password.";
+        return;
+      }
+
       message.textContent = "Checking your account...";
 
       try {
-        const result = await signInWithEmailAndPassword(auth, email, password);
+        const result = await signInWithEmailAndPassword(
+          auth, email, password
+        );
 
         const application = await getDoc(
           doc(db, "seller_applications", result.user.uid)
@@ -124,43 +160,71 @@
       }
     };
 
-    document.getElementById("productForm").onsubmit = async (event) => {
-      event.preventDefault();
+    document.getElementById("forgotBtn").onclick = async () => {
+      const email = document.getElementById("email").value.trim();
 
-      const user = auth.currentUser;
-      if (!user) {
-        message.textContent = "Please log in again.";
+      if (!email) {
+        message.textContent =
+          "Enter your seller email address first.";
         return;
       }
 
-      const price = Number(document.getElementById("price").value);
-
-      if (!Number.isFinite(price) || price <= 0) {
-        message.textContent = "Enter a valid price.";
-        return;
-      }
-
-      message.textContent = "Submitting product...";
+      message.textContent = "Sending password reset email...";
 
       try {
-        await addDoc(collection(db, "products"), {
-          name: document.getElementById("name").value.trim(),
-          description: document.getElementById("description").value.trim(),
-          price: price,
-          category: document.getElementById("category").value.trim(),
-          sellerId: user.uid,
-          status: "pending",
-          createdAt: new Date().toISOString()
-        });
-
-        document.getElementById("productForm").reset();
+        await sendPasswordResetEmail(auth, email);
         message.textContent =
-          "Product submitted! It is waiting for admin approval.";
+          "If an account exists for this email, a password reset link will be sent. Check your inbox and spam folder.";
 
       } catch (error) {
-        message.textContent = "Submission failed: " + error.message;
+        message.textContent =
+          "Could not send reset email: " + error.message;
       }
     };
+
+    document.getElementById("productForm").onsubmit =
+      async (event) => {
+        event.preventDefault();
+
+        const user = auth.currentUser;
+
+        if (!user) {
+          message.textContent = "Please log in again.";
+          return;
+        }
+
+        const price = Number(
+          document.getElementById("price").value
+        );
+
+        if (!Number.isFinite(price) || price <= 0) {
+          message.textContent = "Enter a valid price.";
+          return;
+        }
+
+        message.textContent = "Submitting product...";
+
+        try {
+          await addDoc(collection(db, "products"), {
+            name: document.getElementById("name").value.trim(),
+            description: document.getElementById("description").value.trim(),
+            price: price,
+            category: document.getElementById("category").value.trim(),
+            sellerId: user.uid,
+            status: "pending",
+            createdAt: new Date().toISOString()
+          });
+
+          document.getElementById("productForm").reset();
+
+          message.textContent =
+            "Product submitted! It is waiting for admin approval.";
+
+        } catch (error) {
+          message.textContent =
+            "Submission failed: " + error.message;
+        }
+      };
 
     document.getElementById("logoutBtn").onclick = async () => {
       await signOut(auth);
