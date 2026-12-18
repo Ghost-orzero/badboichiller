@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | BADBOICHILLER</title>
+
+  <style>
+    body {
+      background: #07111f;
+      color: white;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: 30px auto;
+      background: #101f33;
+      padding: 25px;
+      border-radius: 12px;
+    }
+
+    h1 {
+      color: #35aaff;
+      text-align: center;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 13px;
+      margin: 8px 0;
+      box-sizing: border-box;
+      border: none;
+      border-radius: 6px;
+    }
+
+    button {
+      background: #168bdf;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .seller {
+      background: #1a2e46;
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 8px;
+    }
+
+    .approve {
+      background: #168b45;
+    }
+
+    .reject {
+      background: #c0392b;
+    }
+
+    #message {
+      text-align: center;
+      margin: 15px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>BADBOICHILLER ADMIN</h1>
+  <p>Seller Application Management</p>
+
+  <div id="login">
+    <h3>Administrator Login</h3>
+
+    <input id="email" type="email"
+      placeholder="Admin email">
+
+    <input id="password" type="password"
+      placeholder="Admin password">
+
+    <button id="loginBtn">Login</button>
+  </div>
+
+  <div id="dashboard" hidden>
+    <h2>Seller Applications</h2>
+    <button id="loadBtn">Refresh Applications</button>
+    <button id="logoutBtn">Logout</button>
+    <div id="applications"></div>
+  </div>
+
+  <div id="message"></div>
+</div>
+
+<script type="module">
+  import {
+    auth,
+    db,
+    signInWithEmailAndPassword,
+    signOut,
+    collection,
+    getDocs,
+    doc,
+    updateDoc
+  } from "./firebase.js";
+
+  const login = document.getElementById("login");
+  const dashboard = document.getElementById("dashboard");
+  const message = document.getElementById("message");
+  const applications = document.getElementById("applications");
+
+  document.getElementById("loginBtn").onclick = async () => {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    message.textContent = "Checking login...";
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+
+      login.hidden = true;
+      dashboard.hidden = false;
+
+      await loadApplications();
+
+    } catch (error) {
+      message.textContent = "Login failed: " + error.message;
+    }
+  };
+
+  async function loadApplications() {
+    applications.textContent = "Loading applications...";
+
+    try {
+      const snapshot = await getDocs(
+        collection(db, "seller_applications")
+      );
+
+      applications.innerHTML = "";
+
+      if (snapshot.empty) {
+        applications.textContent = "No applications found.";
+        return;
+      }
+
+      snapshot.forEach((sellerDoc) => {
+        const seller = sellerDoc.data();
+
+        const card = document.createElement("div");
+        card.className = "seller";
+
+        const heading = document.createElement("h3");
+        heading.textContent = seller.sellerName || "Unnamed seller";
+
+        const email = document.createElement("p");
+        email.textContent = "Email: " + (seller.email || "Not provided");
+
+        const location = document.createElement("p");
+        location.textContent =
+          "Location: " + (seller.city || "") + ", " +
+          (seller.country || "");
+
+        const status = document.createElement("p");
+        status.textContent = "Status: " + (seller.status || "Unknown");
+
+        card.append(heading, email, location, status);
+
+        if (seller.status === "pending") {
+          const approve = document.createElement("button");
+          approve.className = "approve";
+          approve.textContent = "Approve Seller";
+
+          approve.onclick = () =>
+            changeStatus(sellerDoc.id, "approved");
+
+          const reject = document.createElement("button");
+          reject.className = "reject";
+          reject.textContent = "Reject Seller";
+
+          reject.onclick = () =>
+            changeStatus(sellerDoc.id, "rejected");
+
+          card.append(approve, reject);
+        }
+
+        applications.appendChild(card);
+      });
+
+    } catch (error) {
+      applications.textContent =
+        "Could not load applications: " + error.message;
+    }
+  }
+
+  async function changeStatus(id, status) {
+    try {
+      await updateDoc(
+        doc(db, "seller_applications", id),
+        { status: status }
+      );
+
+      message.textContent = "Seller status updated.";
+      await loadApplications();
+
+    } catch (error) {
+      message.textContent =
+        "Update failed: " + error.message;
+    }
+  }
+
+  document.getElementById("loadBtn").onclick = loadApplications;
+
+  document.getElementById("logoutBtn").onclick = async () => {
+    await signOut(auth);
+    dashboard.hidden = true;
+    login.hidden = false;
+    message.textContent = "You have logged out.";
+  };
+</script>
+
+</body>
+</html>
