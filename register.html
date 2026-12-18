@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller Registration | BADBOICHILLER</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 25px;
+      background: #07111f;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 450px;
+      margin: 40px auto;
+      padding: 25px;
+      background: #101f33;
+      border-radius: 12px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #35aaff;
+    }
+
+    p {
+      text-align: center;
+      color: #ccc;
+    }
+
+    input, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px;
+      margin: 9px 0;
+      border-radius: 6px;
+      border: none;
+      font-size: 16px;
+    }
+
+    button {
+      background: #168bdf;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #message {
+      text-align: center;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>BADBOICHILLER</h1>
+    <p>Become a seller on our marketplace</p>
+
+    <form id="sellerForm">
+      <input id="sellerName" type="text"
+        placeholder="Full name" required>
+
+      <input id="email" type="email"
+        placeholder="Email address" required>
+
+      <input id="password" type="password"
+        placeholder="Create password (minimum 6 characters)"
+        minlength="6" required>
+
+      <input id="country" type="text"
+        placeholder="Country" required>
+
+      <input id="city" type="text"
+        placeholder="City" required>
+
+      <button type="submit">Register as Seller</button>
+    </form>
+
+    <div id="message"></div>
+  </div>
+
+  <script type="module">
+    import {
+      auth,
+      db,
+      doc,
+      setDoc,
+      createUserWithEmailAndPassword
+    } from "./firebase.js";
+
+    const form = document.getElementById("sellerForm");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const sellerName =
+        document.getElementById("sellerName").value.trim();
+
+      const email =
+        document.getElementById("email").value.trim();
+
+      const password =
+        document.getElementById("password").value;
+
+      const country =
+        document.getElementById("country").value.trim();
+
+      const city =
+        document.getElementById("city").value.trim();
+
+      message.textContent = "Creating your account...";
+
+      try {
+        const result = await createUserWithEmailAndPassword(
+          auth, email, password
+        );
+
+        await setDoc(
+          doc(db, "seller_applications", result.user.uid),
+          {
+            sellerName: sellerName,
+            email: result.user.email,
+            country: country,
+            city: city,
+            status: "pending",
+            createdAt: new Date().toISOString()
+          }
+        );
+
+        message.textContent =
+          "Registration successful! Your application is awaiting admin approval.";
+
+        form.reset();
+
+      } catch (error) {
+        message.textContent = "Error: " + error.message;
+      }
+    });
+  </script>
+
+</body>
+</html>
