@@ -1,4 +1,6 @@
 
+import { auth } from "./firebase.js";
+
 // BADBOICHILLER SHOPPING CART
 
 let cart = [];
@@ -64,9 +66,20 @@ function displayCart() {
     cartCount.textContent = count;
 }
 
-function checkoutWhatsApp() {
+async function checkoutWhatsApp() {
     if (cart.length === 0) {
         alert("Your shopping cart is empty!");
+        return;
+    }
+
+    // Wait for Firebase to check the login session.
+    await auth.authStateReady();
+
+    const user = auth.currentUser;
+
+    if (!user || !user.emailVerified) {
+        alert("Please log in with your verified buyer account before purchasing.");
+        window.location.href = "buyer-login.html";
         return;
     }
 
@@ -89,7 +102,12 @@ function checkoutWhatsApp() {
     window.open(url, "_blank");
 }
 
-// Display the current year if the footer contains it.
+// Keep existing HTML onclick buttons working.
+window.addToCart = addToCart;
+window.removeFromCart = removeFromCart;
+window.checkoutWhatsApp = checkoutWhatsApp;
+
+// Display the current year.
 const year = document.getElementById("year");
 
 if (year) {
