@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Seller Registration | BADBOICHILLER</title>
+
   <style>
     body {
       margin: 0;
@@ -55,6 +56,7 @@
     }
   </style>
 </head>
+
 <body>
 
   <div class="container">
@@ -90,7 +92,9 @@
       db,
       doc,
       setDoc,
-      createUserWithEmailAndPassword
+      createUserWithEmailAndPassword,
+      sendEmailVerification,
+      signOut
     } from "./firebase.js";
 
     const form = document.getElementById("sellerForm");
@@ -133,8 +137,12 @@
           }
         );
 
+        await sendEmailVerification(result.user);
+
+        await signOut(auth);
+
         message.textContent =
-          "Registration successful! Your application is awaiting admin approval.";
+          "Account created! Please check your Gmail inbox and click the verification link. Your seller application will also need admin approval.";
 
         form.reset();
 
