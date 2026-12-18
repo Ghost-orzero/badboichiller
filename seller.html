@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller Dashboard | BADBOICHILLER</title>
+
+  <style>
+    body {
+      background: #07111f;
+      color: white;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 30px auto;
+      background: #101f33;
+      padding: 25px;
+      border-radius: 12px;
+    }
+
+    h1 {
+      color: #35aaff;
+      text-align: center;
+    }
+
+    input, textarea, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px;
+      margin: 9px 0;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    button {
+      background: #168bdf;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #dashboard {
+      display: none;
+    }
+
+    #message {
+      text-align: center;
+      margin: 15px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>BADBOICHILLER</h1>
+    <p>Seller Dashboard</p>
+
+    <div id="login">
+      <h3>Seller Login</h3>
+      <input id="email" type="email" placeholder="Email address">
+      <input id="password" type="password" placeholder="Password">
+      <button id="loginBtn">Login</button>
+    </div>
+
+    <div id="dashboard">
+      <h2>Submit a Product</h2>
+
+      <form id="productForm">
+        <input id="name" placeholder="Product name" required>
+        <textarea id="description" placeholder="Product description" required></textarea>
+        <input id="price" type="number" min="0.01" step="0.01" placeholder="Price in NGN" required>
+        <input id="category" placeholder="Product category" required>
+        <button type="submit">Submit Product for Approval</button>
+      </form>
+
+      <button id="logoutBtn">Logout</button>
+    </div>
+
+    <div id="message"></div>
+  </div>
+
+  <script type="module">
+    import {
+      auth, db, doc, getDoc, collection, addDoc,
+      signInWithEmailAndPassword, signOut
+    } from "./firebase.js";
+
+    const login = document.getElementById("login");
+    const dashboard = document.getElementById("dashboard");
+    const message = document.getElementById("message");
+
+    document.getElementById("loginBtn").onclick = async () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      message.textContent = "Checking your account...";
+
+      try {
+        const result = await signInWithEmailAndPassword(auth, email, password);
+
+        const application = await getDoc(
+          doc(db, "seller_applications", result.user.uid)
+        );
+
+        if (!application.exists() ||
+            application.data().status !== "approved") {
+          await signOut(auth);
+          message.textContent =
+            "Your seller application is not approved yet.";
+          return;
+        }
+
+        login.style.display = "none";
+        dashboard.style.display = "block";
+        message.textContent = "Welcome! You can submit products.";
+
+      } catch (error) {
+        message.textContent = "Login failed: " + error.message;
+      }
+    };
+
+    document.getElementById("productForm").onsubmit = async (event) => {
+      event.preventDefault();
+
+      const user = auth.currentUser;
+      if (!user) {
+        message.textContent = "Please log in again.";
+        return;
+      }
+
+      const price = Number(document.getElementById("price").value);
+
+      if (!Number.isFinite(price) || price <= 0) {
+        message.textContent = "Enter a valid price.";
+        return;
+      }
+
+      message.textContent = "Submitting product...";
+
+      try {
+        await addDoc(collection(db, "products"), {
+          name: document.getElementById("name").value.trim(),
+          description: document.getElementById("description").value.trim(),
+          price: price,
+          category: document.getElementById("category").value.trim(),
+          sellerId: user.uid,
+          status: "pending",
+          createdAt: new Date().toISOString()
+        });
+
+        document.getElementById("productForm").reset();
+        message.textContent =
+          "Product submitted! It is waiting for admin approval.";
+
+      } catch (error) {
+        message.textContent = "Submission failed: " + error.message;
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = async () => {
+      await signOut(auth);
+      dashboard.style.display = "none";
+      login.style.display = "block";
+      message.textContent = "You have logged out.";
+    };
+  </script>
+</body>
+</html>
