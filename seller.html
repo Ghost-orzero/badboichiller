@@ -15,7 +15,7 @@
     }
 
     .container {
-      max-width: 600px;
+      max-width: 850px;
       margin: 30px auto;
       background: #101f33;
       padding: 25px;
@@ -58,6 +58,44 @@
       color: #35aaff;
       text-decoration: underline;
     }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .stat {
+      background: #1a2e46;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .stat h3 {
+      color: #35aaff;
+      margin-bottom: 5px;
+    }
+
+    .product {
+      background: #1a2e46;
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 8px;
+    }
+
+    .pending {
+      color: #ffcc55;
+    }
+
+    .approved {
+      color: #48df83;
+    }
+
+    .rejected {
+      color: #ff6666;
+    }
   </style>
 </head>
 
@@ -76,15 +114,44 @@
         placeholder="Password">
 
       <button id="loginBtn" type="button">Login</button>
-<p>Don't have a seller account?
-  <a href="register.html">Create New Account</a>
-</p>
+
+      <p>Don't have a seller account?
+        <a href="register.html">Create New Account</a>
+      </p>
+
       <button id="forgotBtn" class="forgot" type="button">
         Forgot Password?
       </button>
     </div>
 
     <div id="dashboard">
+
+      <h2>Welcome to Your Seller Dashboard</h2>
+
+      <div class="stats">
+        <div class="stat">
+          <h3 id="totalCount">0</h3>
+          <p>Total Products</p>
+        </div>
+
+        <div class="stat">
+          <h3 id="pendingCount">0</h3>
+          <p>Pending</p>
+        </div>
+
+        <div class="stat">
+          <h3 id="approvedCount">0</h3>
+          <p>Approved</p>
+        </div>
+
+        <div class="stat">
+          <h3 id="rejectedCount">0</h3>
+          <p>Rejected</p>
+        </div>
+      </div>
+
+      <hr>
+
       <h2>Submit a Product</h2>
 
       <form id="productForm">
@@ -102,6 +169,18 @@
         <button type="submit">Submit Product for Approval</button>
       </form>
 
+      <hr>
+
+      <h2>My Products</h2>
+
+      <button id="refreshProducts" type="button">
+        Refresh My Products
+      </button>
+
+      <div id="myProducts">
+        Your products will appear here.
+      </div>
+
       <button id="logoutBtn" type="button">Logout</button>
     </div>
 
@@ -116,6 +195,9 @@
       getDoc,
       collection,
       addDoc,
+      getDocs,
+      query,
+      where,
       signInWithEmailAndPassword,
       sendPasswordResetEmail,
       signOut
@@ -124,7 +206,11 @@
     const login = document.getElementById("login");
     const dashboard = document.getElementById("dashboard");
     const message = document.getElementById("message");
+    const myProducts = document.getElementById("myProducts");
 
+    let currentSellerId = null;
+
+    // SELLER LOGIN
     document.getElementById("loginBtn").onclick = async () => {
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
@@ -153,15 +239,21 @@
           return;
         }
 
+        currentSellerId = result.user.uid;
+
         login.style.display = "none";
         dashboard.style.display = "block";
-        message.textContent = "Welcome! You can submit products.";
+
+        message.textContent = "Welcome! Your dashboard is ready.";
+
+        await loadMyProducts();
 
       } catch (error) {
         message.textContent = "Login failed: " + error.message;
       }
     };
 
+    // FORGOT PASSWORD
     document.getElementById("forgotBtn").onclick = async () => {
       const email = document.getElementById("email").value.trim();
 
@@ -176,7 +268,7 @@
       try {
         await sendPasswordResetEmail(auth, email);
         message.textContent =
-          "If an account exists for this email, a password reset link will be sent. Check your inbox and spam folder.";
+          "Check your inbox and spam folder for the reset email.";
 
       } catch (error) {
         message.textContent =
@@ -184,13 +276,14 @@
       }
     };
 
+    // SUBMIT PRODUCT
     document.getElementById("productForm").onsubmit =
       async (event) => {
         event.preventDefault();
 
         const user = auth.currentUser;
 
-        if (!user) {
+        if (!user || user.uid !== currentSellerId) {
           message.textContent = "Please log in again.";
           return;
         }
@@ -222,16 +315,111 @@
           message.textContent =
             "Product submitted! It is waiting for admin approval.";
 
+          await loadMyProducts();
+
         } catch (error) {
           message.textContent =
             "Submission failed: " + error.message;
         }
       };
 
+    // LOAD THIS SELLER'S PRODUCTS
+    async function loadMyProducts() {
+      if (!currentSellerId) return;
+
+      myProducts.textContent = "Loading your products...";
+
+      try {
+        const sellerQuery = query(
+          collection(db, "products"),
+          where("sellerId", "==", currentSellerId)
+        );
+
+        const snapshot = await getDocs(sellerQuery);
+
+        myProducts.innerHTML = "";
+
+        let pending = 0;
+        let approved = 0;
+        let rejected = 0;
+
+        if (snapshot.empty) {
+          myProducts.textContent = "You have not submitted any products yet.";
+        }
+
+        snapshot.forEach((productDoc) => {
+          const product = productDoc.data();
+
+          if (product.status === "pending") pending++;
+          if (product.status === "approved") approved++;
+          if (product.status === "rejected") rejected++;
+
+          const card = document.createElement("div");
+          card.className = "product";
+
+          const heading = document.createElement("h3");
+          heading.textContent = product.name || "Unnamed product";
+
+          const description = document.createElement("p");
+          description.textContent =
+            product.description || "No description";
+
+          const price = document.createElement("p");
+          price.textContent =
+            "Price: ₦" +
+            Number(product.price || 0).toLocaleString();
+
+          const category = document.createElement("p");
+          category.textContent =
+            "Category: " + (product.category || "General");
+
+          const status = document.createElement("p");
+          status.textContent =
+            "Approval Status: " + (product.status || "Unknown");
+
+          status.className = product.status || "";
+
+          card.append(
+            heading,
+            description,
+            price,
+            category,
+            status
+          );
+
+          myProducts.appendChild(card);
+        });
+
+        document.getElementById("totalCount").textContent =
+          snapshot.size;
+
+        document.getElementById("pendingCount").textContent =
+          pending;
+
+        document.getElementById("approvedCount").textContent =
+          approved;
+
+        document.getElementById("rejectedCount").textContent =
+          rejected;
+
+      } catch (error) {
+        myProducts.textContent =
+          "Could not load your products: " + error.message;
+      }
+    }
+
+    // REFRESH PRODUCTS
+    document.getElementById("refreshProducts").onclick =
+      loadMyProducts;
+
+    // LOGOUT
     document.getElementById("logoutBtn").onclick = async () => {
       await signOut(auth);
+
+      currentSellerId = null;
       dashboard.style.display = "none";
       login.style.display = "block";
+
       message.textContent = "You have logged out.";
     };
   </script>
