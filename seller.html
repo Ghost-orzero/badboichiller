@@ -226,6 +226,12 @@
         const result = await signInWithEmailAndPassword(
           auth, email, password
         );
+        if (!result.user.emailVerified) {
+  await signOut(auth);
+  message.textContent =
+    "Please verify your email using the link sent to your Gmail before logging in.";
+  return;
+}
 
         const application = await getDoc(
           doc(db, "seller_applications", result.user.uid)
