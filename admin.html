@@ -43,7 +43,7 @@
       font-weight: bold;
     }
 
-    .seller {
+    .seller, .product {
       background: #1a2e46;
       padding: 15px;
       margin: 15px 0;
@@ -69,25 +69,32 @@
 
 <div class="container">
   <h1>BADBOICHILLER ADMIN</h1>
-  <p>Seller Application Management</p>
+  <p>Seller and Product Management</p>
 
   <div id="login">
     <h3>Administrator Login</h3>
 
-    <input id="email" type="email"
-      placeholder="Admin email">
-
-    <input id="password" type="password"
-      placeholder="Admin password">
+    <input id="email" type="email" placeholder="Admin email">
+    <input id="password" type="password" placeholder="Admin password">
 
     <button id="loginBtn">Login</button>
   </div>
 
   <div id="dashboard" hidden>
+
     <h2>Seller Applications</h2>
     <button id="loadBtn">Refresh Applications</button>
-    <button id="logoutBtn">Logout</button>
     <div id="applications"></div>
+
+    <hr>
+
+    <h2>Product Approval</h2>
+    <button id="loadProductsBtn">Refresh Products</button>
+    <div id="products"></div>
+
+    <hr>
+
+    <button id="logoutBtn">Logout</button>
   </div>
 
   <div id="message"></div>
@@ -105,10 +112,13 @@
     updateDoc
   } from "./firebase.js";
 
+  const ADMIN_UID = "k2Aogem1stTfrAzPSRp1vkL7djB3";
+
   const login = document.getElementById("login");
   const dashboard = document.getElementById("dashboard");
   const message = document.getElementById("message");
   const applications = document.getElementById("applications");
+  const products = document.getElementById("products");
 
   document.getElementById("loginBtn").onclick = async () => {
     const email = document.getElementById("email").value.trim();
@@ -117,18 +127,26 @@
     message.textContent = "Checking login...";
 
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      const result = await signInWithEmailAndPassword(auth, email, password);
+
+      if (result.user.uid !== ADMIN_UID) {
+        await signOut(auth);
+        message.textContent = "Access denied. Administrator only.";
+        return;
+      }
 
       login.hidden = true;
       dashboard.hidden = false;
 
       await loadApplications();
+      await loadProducts();
 
     } catch (error) {
       message.textContent = "Login failed: " + error.message;
     }
   };
 
+  // LOAD SELLER APPLICATIONS
   async function loadApplications() {
     applications.textContent = "Loading applications...";
 
@@ -170,16 +188,14 @@
           const approve = document.createElement("button");
           approve.className = "approve";
           approve.textContent = "Approve Seller";
-
           approve.onclick = () =>
-            changeStatus(sellerDoc.id, "approved");
+            changeSellerStatus(sellerDoc.id, "approved");
 
           const reject = document.createElement("button");
           reject.className = "reject";
           reject.textContent = "Reject Seller";
-
           reject.onclick = () =>
-            changeStatus(sellerDoc.id, "rejected");
+            changeSellerStatus(sellerDoc.id, "rejected");
 
           card.append(approve, reject);
         }
@@ -193,7 +209,8 @@
     }
   }
 
-  async function changeStatus(id, status) {
+  // APPROVE OR REJECT SELLER
+  async function changeSellerStatus(id, status) {
     try {
       await updateDoc(
         doc(db, "seller_applications", id),
@@ -204,12 +221,100 @@
       await loadApplications();
 
     } catch (error) {
+      message.textContent = "Update failed: " + error.message;
+    }
+  }
+
+  // LOAD PRODUCTS
+  async function loadProducts() {
+    products.textContent = "Loading products...";
+
+    try {
+      const snapshot = await getDocs(
+        collection(db, "products")
+      );
+
+      products.innerHTML = "";
+
+      if (snapshot.empty) {
+        products.textContent = "No products submitted yet.";
+        return;
+      }
+
+      snapshot.forEach((productDoc) => {
+        const product = productDoc.data();
+
+        const card = document.createElement("div");
+        card.className = "product";
+
+        const heading = document.createElement("h3");
+        heading.textContent = product.name || "Unnamed product";
+
+        const description = document.createElement("p");
+        description.textContent =
+          "Description: " + (product.description || "No description");
+
+        const price = document.createElement("p");
+        price.textContent =
+          "Price: ₦" + (Number(product.price) || 0).toLocaleString();
+
+        const category = document.createElement("p");
+        category.textContent =
+          "Category: " + (product.category || "Not provided");
+
+        const status = document.createElement("p");
+        status.textContent =
+          "Status: " + (product.status || "Unknown");
+
+        card.append(heading, description, price, category, status);
+
+        if (product.status === "pending") {
+          const approve = document.createElement("button");
+          approve.className = "approve";
+          approve.textContent = "Approve Product";
+
+          approve.onclick = () =>
+            changeProductStatus(productDoc.id, "approved");
+
+          const reject = document.createElement("button");
+          reject.className = "reject";
+          reject.textContent = "Reject Product";
+
+          reject.onclick = () =>
+            changeProductStatus(productDoc.id, "rejected");
+
+          card.append(approve, reject);
+        }
+
+        products.appendChild(card);
+      });
+
+    } catch (error) {
+      products.textContent =
+        "Could not load products: " + error.message;
+    }
+  }
+
+  // APPROVE OR REJECT PRODUCT
+  async function changeProductStatus(id, status) {
+    try {
+      await updateDoc(
+        doc(db, "products", id),
+        { status: status }
+      );
+
+      message.textContent = "Product status updated.";
+      await loadProducts();
+
+    } catch (error) {
       message.textContent =
-        "Update failed: " + error.message;
+        "Product update failed: " + error.message;
     }
   }
 
   document.getElementById("loadBtn").onclick = loadApplications;
+
+  document.getElementById("loadProductsBtn").onclick = loadProducts;
 
   document.getElementById("logoutBtn").onclick = async () => {
     await signOut(auth);
