@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buyer Registration | BADBOICHILLER</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 25px;
+      background: #07111f;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 420px;
+      margin: 50px auto;
+      padding: 25px;
+      background: #101f33;
+      border-radius: 12px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #168cff;
+    }
+
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px;
+      margin: 10px 0;
+      border: 1px solid #34506e;
+      border-radius: 6px;
+      background: #07111f;
+      color: white;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 15px;
+      background: #087cff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    a {
+      color: #38a5ff;
+    }
+
+    #message {
+      text-align: center;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h2>Create Buyer Account</h2>
+
+    <form id="buyerForm">
+      <input
+        type="text"
+        id="buyerName"
+        placeholder="Full Name"
+        required
+      >
+
+      <input
+        type="email"
+        id="buyerEmail"
+        placeholder="Email Address"
+        required
+      >
+
+      <input
+        type="password"
+        id="buyerPassword"
+        placeholder="Password (at least 6 characters)"
+        minlength="6"
+        required
+      >
+
+      <button type="submit">Create Account</button>
+    </form>
+
+    <p id="message"></p>
+
+    <p>
+      Already have an account?
+      <a href="buyer-login.html">Login here</a>
+    </p>
+  </div>
+
+  <script type="module">
+    import {
+      auth,
+      createUserWithEmailAndPassword,
+      sendEmailVerification,
+      signOut
+    } from "./firebase.js";
+
+    const form = document.getElementById("buyerForm");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const name = document.getElementById("buyerName").value.trim();
+      const email = document.getElementById("buyerEmail").value.trim();
+      const password = document.getElementById("buyerPassword").value;
+
+      try {
+        message.textContent = "Creating your account...";
+
+        const result = await createUserWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+
+        await sendEmailVerification(result.user);
+        await signOut(auth);
+
+        message.textContent =
+          "Account created! Please check your email and click the verification link before logging in.";
+
+        form.reset();
+
+      } catch (error) {
+        message.textContent = error.message;
+      }
+    });
+  </script>
+
+</body>
+</html>
