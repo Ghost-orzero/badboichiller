@@ -6,8 +6,8 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
-sendEmailVerification,
-signOut
+  sendEmailVerification,
+  signOut
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 import {
@@ -23,6 +23,8 @@ import {
   where
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
+// BADBOICHILLER FIREBASE CONFIGURATION
+
 const firebaseConfig = {
   apiKey: "AIzaSyC42yMrRj65quAH29kY1u44KHKQABEg8jE",
   authDomain: "badboichiller-marketplac-63b3e.firebaseapp.com",
@@ -33,13 +35,21 @@ const firebaseConfig = {
   measurementId: "G-FTC4JYMW7S"
 };
 
+// INITIALIZE FIREBASE
+
 const app = initializeApp(firebaseConfig);
+
 const auth = getAuth(app);
+
 const db = getFirestore(app);
+
+// EXPORT FIREBASE FUNCTIONS
 
 export {
   auth,
   db,
+
+  // Firestore
   doc,
   getDoc,
   setDoc,
@@ -49,8 +59,11 @@ export {
   getDocs,
   query,
   where,
+
+  // Authentication
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
+  sendEmailVerification,
   signOut
 };
