@@ -107,3 +107,53 @@
     padding: 14px 25px;
     font-weight: bold;
 }
+
+/* CHOICEPORT ABOUT SECTION */
+
+#about {
+    background: linear-gradient(135deg, #080d18, #102d53);
+    padding: 85px 8%;
+}
+
+#about h2 {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+#about .subtitle {
+    color: #168bff;
+    font-size: 17px;
+    margin-bottom: 35px;
+}
+
+.about-content {
+    max-width: 850px;
+    margin: auto;
+    background: #111f35;
+    border: 1px solid #168bff;
+    border-radius: 14px;
+    padding: 35px;
+    text-align: left;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.25);
+}
+
+.about-content p {
+    color: #d1d9e5;
+    font-size: 16px;
+    line-height: 1.9;
+    margin-bottom: 18px;
+}
+
+.about-content p:last-child {
+    margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+    #about h2 {
+        font-size: 29px;
+    }
+
+    .about-content {
+        padding: 22px;
+    }
+}
