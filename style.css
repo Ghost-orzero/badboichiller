@@ -1,235 +1,64 @@
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+/* CHOICEPORT PREMIUM HEADER DESIGN */
 
-html {
-    scroll-behavior: smooth;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    background: #080d18;
-    color: white;
-    line-height: 1.6;
-}
-
-header {
+.main-header {
     background: #050914;
     padding: 20px 7%;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
+    border-bottom: 1px solid #168bff;
+    box-shadow: 0 4px 20px rgba(22, 139, 255, 0.12);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
 }
 
-.logo {
-    font-size: 25px;
-    font-weight: bold;
-    letter-spacing: 1px;
+.main-header .logo {
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #ffffff;
+    text-shadow: 0 0 8px rgba(255,255,255,0.15);
 }
 
-.logo span,
-.hero h1 span {
+.main-header .logo span {
     color: #168bff;
+    text-shadow: 0 0 12px rgba(22,139,255,0.6);
 }
 
-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 18px;
-}
-
-nav a {
-    color: white;
-    text-decoration: none;
-    font-size: 14px;
-}
-
-nav a:hover {
-    color: #168bff;
-}
-
-.hero {
-    min-height: 520px;
+.main-header nav {
     display: flex;
     align-items: center;
-    padding: 70px 8%;
-    background: linear-gradient(120deg, #080d18, #102d53);
+    gap: 25px;
 }
 
-.hero-content {
-    max-width: 650px;
-}
-
-.welcome {
-    color: #168bff;
-    font-weight: bold;
-    letter-spacing: 3px;
-}
-
-.hero h1 {
-    font-size: 48px;
-    line-height: 1.2;
-    margin: 20px 0;
-}
-
-.hero-content p {
-    margin-bottom: 25px;
-}
-
-.btn {
-    display: inline-block;
-    background: #087cf0;
-    color: white;
-    padding: 12px 22px;
-    border-radius: 5px;
+.main-header nav a {
+    color: #e5eaf2;
     text-decoration: none;
-    margin: 8px 5px 8px 0;
-    border: none;
-}
-
-.btn:hover {
-    background: #0055b5;
-}
-
-.section {
-    padding: 75px 7%;
-    text-align: center;
-}
-
-.section h2 {
-    font-size: 32px;
-    margin-bottom: 10px;
-}
-
-.subtitle {
-    color: #aebbd0;
-    margin-bottom: 35px;
-}
-
-.dark {
-    background: #0d1729;
-}
-
-.cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 22px;
-    margin-top: 30px;
-}
-
-.card {
-    background: #111f35;
-    border: 1px solid #1b3b61;
-    border-radius: 10px;
-    padding: 28px 20px;
-    text-align: left;
-}
-
-.card h3 {
-    color: #2995ff;
-    margin-bottom: 12px;
-}
-
-.card p {
-    color: #d1d9e5;
-}
-
-.card audio {
-    width: 100%;
-    margin-top: 18px;
-}
-
-.small {
-    font-size: 12px;
-    margin-top: 10px;
-}
-
-.contact {
-    background: #102d53;
-}
-
-.email {
-    margin-top: 20px;
-}
-
-footer {
-    background: #050914;
-    padding: 30px 15px;
-    text-align: center;
-    color: #aebbd0;
-}
-
-footer h3 {
-    color: #168bff;
-    margin-bottom: 10px;
-}
-
-@media (max-width: 650px) {
-    header {
-        justify-content: center;
-    }
-
-    nav {
-        justify-content: center;
-    }
-
-    .hero h1 {
-        font-size: 35px;
-    }
-
-    .section h2 {
-        font-size: 27px;
-    }
-}
-
-/* BADBOICHILLER ONLINE SHOP */
-
-#shop {
-    background: #080d18;
-}
-
-#shop .card {
-    transition: transform 0.3s ease, border-color 0.3s ease;
-}
-
-#shop .card:hover {
-    transform: translateY(-5px);
-    border-color: #168bff;
-}
-
-#shop button {
-    cursor: pointer;
     font-size: 14px;
+    font-weight: 600;
+    transition: 0.3s ease;
 }
 
-#cart-items {
-    margin: 20px 0;
-    text-align: left;
+.main-header nav a:hover {
+    color: #168bff;
+    text-shadow: 0 0 10px rgba(22,139,255,0.7);
 }
 
-.cart-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 12px 0;
-    border-bottom: 1px solid #29415e;
-}
+@media (max-width: 768px) {
+    .main-header {
+        flex-direction: column;
+        gap: 18px;
+        padding: 18px 5%;
+    }
 
-.cart-item button {
-    background: #d93636;
-    color: white;
-    border: none;
-    padding: 7px 12px;
-    border-radius: 4px;
-}
+    .main-header nav {
+        justify-content: center;
+        gap: 15px;
+    }
 
-#cart-total {
-    color: #2995ff;
+    .main-header nav a {
+        font-size: 13px;
+    }
 }
