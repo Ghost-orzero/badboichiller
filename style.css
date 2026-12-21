@@ -62,3 +62,48 @@
         font-size: 13px;
     }
 }
+
+/* CHOICEPORT HERO SECTION */
+
+.hero {
+    min-height: 580px;
+    background:
+        radial-gradient(circle at 80% 40%, #164477 0%, transparent 40%),
+        linear-gradient(120deg, #050914, #102d53);
+    padding: 90px 8%;
+}
+
+.hero-content {
+    max-width: 750px;
+}
+
+.hero .welcome {
+    color: #168bff;
+    font-size: 14px;
+    letter-spacing: 4px;
+    font-weight: bold;
+}
+
+.hero h1 {
+    font-size: clamp(38px, 6vw, 65px);
+    font-weight: 900;
+    line-height: 1.15;
+    margin: 25px 0;
+}
+
+.hero h1 span {
+    color: #168bff;
+}
+
+.hero-content p:not(.welcome) {
+    color: #d1d9e5;
+    font-size: 17px;
+    max-width: 620px;
+    margin-bottom: 25px;
+}
+
+.hero .btn {
+    margin-right: 12px;
+    padding: 14px 25px;
+    font-weight: bold;
+}
