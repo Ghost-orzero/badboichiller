@@ -4,55 +4,99 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Seller Registration | BADBOICHILLER</title>
+  <title>Seller Registration | CHOICEPORT</title>
 
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       padding: 25px;
-      background: #07111f;
+      background: #050914;
       color: white;
       font-family: Arial, sans-serif;
     }
 
     .container {
-      max-width: 450px;
+      max-width: 500px;
       margin: 40px auto;
       padding: 25px;
       background: #101f33;
+      border: 1px solid #168bff;
       border-radius: 12px;
+      box-shadow: 0 5px 25px rgba(22, 139, 255, 0.12);
     }
 
     h1 {
       text-align: center;
-      color: #35aaff;
+      color: #168bff;
+      font-size: 30px;
+    }
+
+    h1 span {
+      color: white;
     }
 
     p {
       text-align: center;
       color: #ccc;
+      line-height: 1.6;
     }
 
-    input, button {
+    label {
+      display: block;
+      margin-top: 12px;
+      color: #35aaff;
+      font-weight: bold;
+    }
+
+    input, select, textarea, button {
       width: 100%;
       box-sizing: border-box;
       padding: 13px;
       margin: 9px 0;
       border-radius: 6px;
-      border: none;
+      border: 1px solid #29415e;
       font-size: 16px;
     }
 
+    input, select, textarea {
+      background: #07111f;
+      color: white;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
     button {
-      background: #168bdf;
+      background: #168bff;
       color: white;
       font-weight: bold;
       cursor: pointer;
+      border: none;
+    }
+
+    button:hover {
+      background: #0874d1;
     }
 
     #message {
       text-align: center;
       margin-top: 15px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .login-link {
+      margin-top: 20px;
+    }
+
+    a {
+      color: #35aaff;
     }
   </style>
 </head>
@@ -60,30 +104,67 @@
 <body>
 
   <div class="container">
-    <h1>BADBOICHILLER</h1>
-    <p>Become a seller on our marketplace</p>
+
+    <h1>CHOICE<span>PORT</span></h1>
+
+    <p>Become a seller on our marketplace.</p>
+    <p>Register your business and start offering your products or services.</p>
 
     <form id="sellerForm">
+
+      <label for="sellerName">Full Name</label>
       <input id="sellerName" type="text"
-        placeholder="Full name" required>
+        placeholder="Enter your full name" required>
 
+      <label for="businessName">Business Name</label>
+      <input id="businessName" type="text"
+        placeholder="Enter your business name" required>
+
+      <label for="email">Email Address</label>
       <input id="email" type="email"
-        placeholder="Email address" required>
+        placeholder="Enter your email address" required>
 
+      <label for="password">Password</label>
       <input id="password" type="password"
-        placeholder="Create password (minimum 6 characters)"
+        placeholder="Minimum 6 characters"
         minlength="6" required>
 
+      <label for="country">Country</label>
       <input id="country" type="text"
-        placeholder="Country" required>
+        placeholder="Enter your country" required>
 
+      <label for="city">City</label>
       <input id="city" type="text"
-        placeholder="City" required>
+        placeholder="Enter your city" required>
 
-      <button type="submit">Register as Seller</button>
+      <label for="category">Business Category</label>
+      <select id="category" required>
+        <option value="">Select your business category</option>
+        <option value="Technology">Technology</option>
+        <option value="Fashion">Fashion</option>
+        <option value="Business Services">Business Services</option>
+        <option value="Social Media Services">Social Media Services</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label for="businessDescription">Business Description</label>
+      <textarea id="businessDescription"
+        placeholder="Describe the products or services you want to sell"
+        required></textarea>
+
+      <button id="registerBtn" type="submit">
+        Register as Seller
+      </button>
+
     </form>
 
     <div id="message"></div>
+
+    <p class="login-link">
+      Already registered?
+      <a href="seller-dashboard.html">Go to Seller Login</a>
+    </p>
+
   </div>
 
   <script type="module">
@@ -99,12 +180,16 @@
 
     const form = document.getElementById("sellerForm");
     const message = document.getElementById("message");
+    const registerBtn = document.getElementById("registerBtn");
 
     form.addEventListener("submit", async function(event) {
       event.preventDefault();
 
       const sellerName =
         document.getElementById("sellerName").value.trim();
+
+      const businessName =
+        document.getElementById("businessName").value.trim();
 
       const email =
         document.getElementById("email").value.trim();
@@ -118,20 +203,38 @@
       const city =
         document.getElementById("city").value.trim();
 
-      message.textContent = "Creating your account...";
+      const category =
+        document.getElementById("category").value;
+
+      const businessDescription =
+        document.getElementById("businessDescription").value.trim();
+
+      if (!category) {
+        message.textContent = "Please select a business category.";
+        return;
+      }
+
+      registerBtn.disabled = true;
+      registerBtn.textContent = "Creating Account...";
+      message.textContent = "Please wait while we register your account.";
 
       try {
         const result = await createUserWithEmailAndPassword(
-          auth, email, password
+          auth,
+          email,
+          password
         );
 
         await setDoc(
           doc(db, "seller_applications", result.user.uid),
           {
             sellerName: sellerName,
+            businessName: businessName,
             email: result.user.email,
             country: country,
             city: city,
+            category: category,
+            businessDescription: businessDescription,
             status: "pending",
             createdAt: new Date().toISOString()
           }
@@ -142,12 +245,16 @@
         await signOut(auth);
 
         message.textContent =
-          "Account created! Please check your Gmail inbox and click the verification link. Your seller application will also need admin approval.";
+          "Registration successful! Check your Gmail and click the verification link. Your seller application is awaiting admin approval.";
 
         form.reset();
 
       } catch (error) {
-        message.textContent = "Error: " + error.message;
+        message.textContent = "Registration error: " + error.message;
+
+      } finally {
+        registerBtn.disabled = false;
+        registerBtn.textContent = "Register as Seller";
       }
     });
   </script>
