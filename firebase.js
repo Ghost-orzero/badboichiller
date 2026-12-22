@@ -23,7 +23,7 @@ import {
   where
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-// BADBOICHILLER FIREBASE CONFIGURATION
+// CHOICEPORT FIREBASE CONFIGURATION
 
 const firebaseConfig = {
   apiKey: "AIzaSyC42yMrRj65quAH29kY1u44KHKQABEg8jE",
@@ -38,9 +38,7 @@ const firebaseConfig = {
 // INITIALIZE FIREBASE
 
 const app = initializeApp(firebaseConfig);
-
 const auth = getAuth(app);
-
 const db = getFirestore(app);
 
 // EXPORT FIREBASE FUNCTIONS
@@ -48,8 +46,6 @@ const db = getFirestore(app);
 export {
   auth,
   db,
-
-  // Firestore
   doc,
   getDoc,
   setDoc,
@@ -59,8 +55,6 @@ export {
   getDocs,
   query,
   where,
-
-  // Authentication
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
