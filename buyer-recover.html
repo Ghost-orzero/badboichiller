@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHOICEPORT | Recover Buyer Account</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #050914;
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .box {
+      background: #101a2b;
+      width: 100%;
+      max-width: 430px;
+      padding: 30px;
+      border: 1px solid #168bff;
+      border-radius: 12px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #168bff;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    p {
+      color: #bdc9d9;
+      text-align: center;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin-bottom: 15px;
+      background: #07111f;
+      color: white;
+      border: 1px solid #34445c;
+      border-radius: 6px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #168bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+    }
+
+    #message {
+      margin-top: 20px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="box">
+
+    <h1>CHOICEPORT</h1>
+    <h2>Recover Buyer Account</h2>
+
+    <p>
+      Sign in with your existing buyer account
+      to complete your registration.
+    </p>
+
+    <form id="recoverForm">
+
+      <input
+        type="text"
+        id="fullName"
+        placeholder="Your Full Name"
+        required
+      >
+
+      <input
+        type="email"
+        id="email"
+        placeholder="Your Registered Email"
+        required
+      >
+
+      <input
+        type="password"
+        id="password"
+        placeholder="Your Existing Password"
+        required
+      >
+
+      <button type="submit" id="recoverButton">
+        Recover My Account
+      </button>
+
+    </form>
+
+    <p id="message"></p>
+
+  </div>
+
+  <script type="module">
+
+    import {
+      auth,
+      db,
+      doc,
+      getDoc,
+      setDoc,
+      signInWithEmailAndPassword,
+      sendEmailVerification,
+      signOut
+    } from "./firebase.js";
+
+    const form = document.getElementById("recoverForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("recoverButton");
+
+    form.addEventListener("submit", async (event) => {
+
+      event.preventDefault();
+
+      const fullName =
+        document.getElementById("fullName").value.trim();
+
+      const email =
+        document.getElementById("email").value.trim();
+
+      const password =
+        document.getElementById("password").value;
+
+      button.disabled = true;
+      button.textContent = "Recovering Account...";
+      message.textContent = "";
+
+      let user = null;
+
+      try {
+
+        const result = await signInWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+
+        user = result.user;
+
+        const buyerRef = doc(db, "buyers", user.uid);
+        const buyerSnapshot = await getDoc(buyerRef);
+
+        if (!buyerSnapshot.exists()) {
+
+          await setDoc(buyerRef, {
+            fullName: fullName,
+            email: user.email,
+            createdAt: new Date().toISOString(),
+            accountType: "buyer"
+          });
+
+        }
+
+        if (!user.emailVerified) {
+          await sendEmailVerification(user);
+        }
+
+        message.style.color = "#4ade80";
+
+        if (user.emailVerified) {
+          message.textContent =
+            "Your buyer account has been recovered. Your email is already verified. You can now proceed to login.";
+        } else {
+          message.textContent =
+            "Your buyer account has been recovered! Please check your email and click the verification link.";
+        }
+
+        form.reset();
+
+      } catch (error) {
+
+        console.error("Buyer recovery error:", error);
+
+        message.style.color = "#ff7070";
+
+        message.textContent =
+          "Recovery failed: " + error.code + " - " + error.message;
+
+      } finally {
+
+        if (user) {
+          try {
+            await signOut(auth);
+          } catch (logoutError) {
+            console.error("Sign out error:", logoutError);
+          }
+        }
+
+        button.disabled = false;
+        button.textContent = "Recover My Account";
+
+      }
+
+    });
+
+  </script>
+
+</body>
+</html>
